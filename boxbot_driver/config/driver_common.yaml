@@ -1,0 +1,8 @@
+/**:
+    ros__parameters:
+        port: /dev/ttyUSB0
+        baud: 115200
+        timeout: 250
+        rate: 100.0
+        read_rate: 50.0
+        write_rate: 50.0

@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+
+<launch>
+  
+  <!-- Command-line arguments -->
+  <arg name="use_sim_time" default="true"/>
+  <arg name="side" default="left"/>
+  <arg name="six_dof" default="true"/>
+  <!--arg name="state_pub" default="false"/-->
+  
+  <!-- Load the correct URDF onto the param server -->
+  <node pkg="boxbot_driver" exec="sim_arbotix_node" name="$(var side)_arm_driver" output="screen" if="$(var six_dof)">
+    <param from="$(find-pkg-share boxbot_driver)/config/driver_common.yaml"/>
+    <param from="$(find-pkg-share boxbot_driver)/config/arm_6dof.yaml"/>
+    <param name="side" value="$(var side)"/>
+    <param name="robot" value="boxbot"/>
+  </node>
+  <node pkg="boxbot_driver" exec="sim_arbotix_node" name="$(var side)_arm_driver" output="screen" unless="$(var six_dof)">
+    <param from="$(find-pkg-share boxbot_driver)/config/driver_common.yaml"/>
+    <param from="$(find-pkg-share boxbot_driver)/config/arm_5dof.yaml"/>
+    <param name="side" value="$(var side)"/>
+    <param name="robot" value="boxbot"/>
+  </node>
+  
+  <!-- Launch a robot state publisher for TF data (Temporarly non-functional) -->
+  <!--node if="$(arg state_pub)" name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher">
+    <remap from="joint_states" to="boxbot/$(arg side)_arm/joint_states"/>
+  </node-->
+  
+</launch>

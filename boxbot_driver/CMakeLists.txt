@@ -47,7 +47,7 @@ target_link_libraries(sim_arbotix_node sim_servo)
 ament_target_dependencies(sim_arbotix_node rclcpp sensor_msgs)
 
 install(
-  DIRECTORY launch
+  DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
