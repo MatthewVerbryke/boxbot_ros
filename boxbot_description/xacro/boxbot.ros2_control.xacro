@@ -9,77 +9,141 @@
           <plugin>gz_ros2_control/GazeboSimSystem</plugin>
         </xacro:if>
         <xacro:unless value="${use_gazebo}">
-          <!-- TODO -->
+          <plugin>boxbot_driver/ArbotiXSystem</plugin>
+          <param name="port">/dev/ttyUSB0</param>
+          <param name="baud">115200</param>
+          <param name="timeout">250</param>
+          <param name="subsystem">${prefix}_arm</param>
+          <param name="write_rate">10.0</param>
+          <param name="read_rate">10.0</param>
         </xacro:unless>
       </hardware>
-      
       <joint name="${prefix}shoulder_1_joint">
-        <command_interface name="position">
-          <param name="min">-2.617</param>
-          <param name="max">2.617</param>
-        </command_interface>
+        <param name="id">1</param>
+        <param name="min">-3.141</param>
+        <param name="max">3.141</param>
+        <param name="ticks">4096</param>
+        <param name="neutral">2048</param>
+        <param name="max_v">100.0</param>
+        <command_interface name="position"/>
         <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </joint>
       <joint name="${prefix}shoulder_2_joint">
-        <command_interface name="position">
-          <param name="min">-1.571</param>
-          <param name="max">1.571</param>
-        </command_interface>
+        <param name="id">2</param>
+        <param name="min">-1.571</param>
+        <param name="max">1.571</param>
+        <param name="ticks">4096</param>
+        <param name="neutral">2048</param>
+        <param name="max_v">100.0</param>
+        <command_interface name="position"/>
         <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </joint>
       <joint name="${prefix}elbow_joint">
-        <command_interface name="position">
-          <param name="min">-1.571</param>
-          <param name="max">1.571</param>
-        </command_interface>
+        <param name="id">3</param>
+        <param name="min">-1.571</param>
+        <param name="max">1.571</param>
+        <param name="ticks">4096</param>
+        <param name="neutral">2048</param>
+        <param name="max_v">100.0</param>
+        <param name="invert">true</param>
+        <command_interface name="position"/>
         <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </joint>
       <xacro:if value="${six_dof}">
         <joint name="${prefix}wrist_1_joint">
-          <command_interface name="position">
-            <param name="min">-2.617</param>
-            <param name="max">2.617</param>
-          </command_interface>
+          <param name="id">4</param>
+          <param name="min">-3.141</param>
+          <param name="max">3.141</param>
+          <param name="ticks">4096</param>
+          <param name="neutral">2048</param>
+          <param name="max_v">100.0</param>
+          <param name="invert">true</param>
+          <command_interface name="position"/>
           <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
         </joint>
         <joint name="${prefix}wrist_2_joint">
-          <command_interface name="position">
-            <param name="min">-1.745</param>
-            <param name="max">1.745</param>
-          </command_interface>
+          <param name="id">5</param>
+          <param name="min">-1.745</param>
+          <param name="max">1.745</param>
+          <param name="ticks">4096</param>
+          <param name="neutral">2048</param>
+          <param name="max_v">100.0</param>
+          <command_interface name="position"/>
           <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
         </joint>
         <joint name="${prefix}wrist_3_joint">
-          <command_interface name="position">
-            <param name="min">-2.617</param>
-            <param name="max">2.617</param>
-          </command_interface>
+          <param name="id">6</param>
+          <param name="min">-2.617</param>
+          <param name="max">2.617</param>
+          <param name="ticks">1024</param>
+          <param name="neutral">512</param>
+          <param name="max_v">100.0</param>
+          <command_interface name="position"/>
           <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="${prefix}gripper_joint">
+          <param name="id">7</param>
+          <param name="min">-2.530</param>
+          <param name="max">0.0</param>
+          <param name="ticks">1024</param>
+          <param name="neutral">1024</param>
+          <param name="max_v">90.0</param>
+          <command_interface name="position"/>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
         </joint>
       </xacro:if>
       <xacro:unless value="${six_dof}">
         <joint name="${prefix}wrist_1_joint">
-          <command_interface name="position">
-            <param name="min">-1.745</param>
-            <param name="max">1.745</param>
-          </command_interface>
+          <param name="id">4</param>
+          <param name="min">-1.745</param>
+          <param name="max">1.745</param>
+          <param name="ticks">4096</param>
+          <param name="neutral">2048</param>
+          <param name="max_v">100.0</param>
+          <command_interface name="position"/>
           <state_interface name="position"/>
-        </joint>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>e
         <joint name="${prefix}wrist_2_joint">
-          <command_interface name="position">
-            <param name="min">-2.617</param>
-            <param name="max">2.617</param>
-          </command_interface>
+          <param name="id">5</param>
+          <param name="min">-2.617</param>
+          <param name="max">2.617</param>
+          <param name="ticks">1024</param>
+          <param name="neutral">512</param>
+          <param name="max_v">100.0</param>
+          <command_interface name="position"/>
           <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
+        </joint>
+        <joint name="${prefix}gripper_joint">
+          <param name="id">6</param>
+          <param name="min">-2.530</param>
+          <param name="max">0.0</param>
+          <param name="ticks">1024</param>
+          <param name="neutral">1024</param>
+          <param name="max_v">90.0</param>
+          <command_interface name="position"/>
+          <state_interface name="position"/>
+          <state_interface name="velocity"/>
+          <state_interface name="effort"/>
         </joint>
       </xacro:unless>
-      <joint name="${prefix}gripper_joint">
-        <command_interface name="position">
-          <param name="min">0.002</param>
-          <param name="max">0.031</param>
-        </command_interface>
-        <state_interface name="position"/>
-      </joint>
     </ros2_control>
     
   </xacro:macro>
@@ -92,23 +156,39 @@
           <plugin>gz_ros2_control/GazeboSimSystem</plugin>
         </xacro:if>
         <xacro:unless value="${use_gazebo}">
-          <!-- TODO -->
+          <plugin>boxbot_driver/ArbotiXSystem</plugin>
+          <param name="port">/dev/ttyUSB0</param>
+          <param name="baud">115200</param>
+          <param name="timeout">250</param>
+          <param name="subsystem">head</param>
+          <param name="write_rate">10.0</param>
+          <param name="read_rate">10.0</param>
         </xacro:unless>
       </hardware>
       
       <joint name="pan_joint">
-        <command_interface name="position">
-          <param name="min">-3.14</param>
-          <param name="max">3.14</param>
-        </command_interface>
+        <param name="id">1</param>
+        <param name="min">-3.141</param>
+        <param name="max">3.141</param>
+        <param name="ticks">1024</param>
+        <param name="neutral">512</param>
+        <param name="max_v">90.0</param>
+        <command_interface name="position"/>
         <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </joint>
       <joint name="tilt_joint">
-        <command_interface name="position">
-          <param name="min">-1.571</param>
-          <param name="max">0.50</param>
-        </command_interface>
+        <param name="id">2</param>
+        <param name="min">-1.571</param>
+        <param name="max">1.571</param>
+        <param name="ticks">1024</param>
+        <param name="neutral">512</param>
+        <param name="max_v">90.0</param>
+        <command_interface name="position"/>
         <state_interface name="position"/>
+        <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </joint>
     </ros2_control>
     
