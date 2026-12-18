@@ -1,33 +1,33 @@
 // Dynamixel servo class
 //
-// Copyright 2022 University of Cincinnati
+// Copyright 2022-2025 University of Cincinnati
 // All rights reserved. See LICENSE file at:
-// https://github.com/MatthewVerbryke/rse_dam
+// https://github.com/MatthewVerbryke/boxbot_ros
 // Additional copyright may be held by others, as reflected in the commit history.
 //
 // TODO: needs to be tested and debugged
 
 #include <string>
 
-#include "boxbot_driver/dynamixel.h"
+#include "boxbot_driver/dynamixel.hpp"
 
 // Constructor
-Dynamixel::Dynamixel(std::string name_in, std::string side_in, ros::NodeHandle n, ros::NodeHandle nh, std::string robot_in){
+Dynamixel::Dynamixel(hardware_interface::ComponentInfo joint){
     
-    // Setup the servo joint name
-    robot = robot_in;
-    side = side_in;
-    name = name_in;
-    std::string param_name = "joints/" + name_in;
+    // Store name
+    name = joint.name;
+    
+    // Get main parameters
+    id = std::stoi(joint.parameters["id"]);
+    ticks = std::stoi(joint.parameters["ticks"]);
+    neutral = std::stoi(joint.parameters["neutral"]);
+    max_angle = std::stof(joint.parameters["max"]);
+    min_angle = std::stof(joint.parameters["min"]);
+    max_speed = std::stof(joint.parameters["max_speed"]);
+	tolerance = 0.05;
     
     // Set the check inputs flag
     check_inputs = false;
-    
-    // Get parameters from server
-    nh.getParam(param_name + "/id", id);
-    nh.param(param_name + "/ticks", ticks, 1024);
-    nh.param(param_name + "/neutral", neutral, ticks/2);
-    tolerance = 0.05;
     
     // Determine angular range
     if (ticks == 4096){
@@ -36,11 +36,6 @@ Dynamixel::Dynamixel(std::string name_in, std::string side_in, ros::NodeHandle n
     else{
         range = 300.0;
     }
-    
-    // Get servo speed and range parameters
-    nh.param(param_name + "/max_angle", max_angle, range/2);
-    nh.param(param_name + "/min_angle", min_angle, -range/2);
-    nh.getParam(param_name + "/max_speed", max_speed);
     
     // Check what info the node has recieved, if desired
     if (check_inputs == true){
@@ -76,7 +71,7 @@ Dynamixel::Dynamixel(std::string name_in, std::string side_in, ros::NodeHandle n
     voltage = 0.0;
     temperature = 0.0;
     load = 0;
-    last = ros::Time::now();
+    last = this->get_clock()->now();
 }
 
 // Convert an angle (in radians) into a number of 'ticks'.

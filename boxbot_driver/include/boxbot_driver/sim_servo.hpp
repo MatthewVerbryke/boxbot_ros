@@ -12,8 +12,7 @@
 #include <string>
 
 #include <rclcpp/rclcpp.hpp>
-#include <sensor_msgs/msg/joint_state.hpp>
-#include <std_msgs/msg/Float64.hpp>
+#include <std_msgs/msg/float64.hpp>
 
 class SimServo
 {
@@ -38,15 +37,19 @@ private:
 public:
 
     // Constructor
-    SimServo(std::string name, std::string side, rclcpp::Node::SharedPtr node, std::string robot);
+    SimServo(
+        std::string name,
+        std::string side,
+        rclcpp::Node * node,
+        std::string robot);
     
     // Joint command function
     void setCommandOutput();
     void setPosition(double pose_in);
     
     // ROS publishers and subscribers
-    rclcpp::Publisher ControlPub;
-    rclcpp::Publisher MimicPub;
+    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr ControlPub;
+    rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr MimicPub;
     
     // Access functions
     std::string getName(){return name;};

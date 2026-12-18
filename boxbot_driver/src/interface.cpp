@@ -2,7 +2,7 @@
 //
 // Copyright 2022 University of Cincinnati
 // All rights reserved. See LICENSE file at:
-// https://github.com/MatthewVerbryke/rse_dam
+// https://github.com/MatthewVerbryke/boxbot_ros
 // Additional copyright may be held by others, as reflected in the commit history.
 
 #include <iostream>
@@ -11,8 +11,8 @@
 #include <unistd.h>
 #include <typeinfo>
 
-#include "boxbot_driver/interface.h"
-#include "boxbot_driver/control_table.h"
+#include "boxbot_driver/interface.hpp"
+#include "boxbot_driver/control_table.hpp"
 
 // Empty Constructor
 SerialInterface::SerialInterface(){}

@@ -9,11 +9,12 @@
 #include <string>
 #include <vector>
 #include <chrono>
+#include <functional>
 
-#include <rclcpp/rclcpp.h>
+#include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joint_state.hpp>
 
-#include "boxbot_driver/sim_servo.h"
+#include "boxbot_driver/sim_servo.hpp"
 
 class SimArbotiX : public rclcpp::Node
 {
@@ -25,12 +26,12 @@ private:
     std::string side;
     double write_rate;
     double read_rate;
-    rclcpp::Duration w_delta;
-    rclcpp::Duration r_delta;
+    rclcpp::Duration w_delta = rclcpp::Duration::from_seconds(0.0);
+    rclcpp::Duration r_delta = rclcpp::Duration::from_seconds(0.0);
     std::vector<std::string> joints;
     bool check_inputs = false;
     bool first_cmd = false;
-    std::chrono::duration interval;
+    std::chrono::nanoseconds interval;
     
     // Topic name 
     std::string arm_state_topic;
@@ -45,15 +46,15 @@ private:
     rclcpp::Time r_next;
     
     // ROS publishers and subscribers
-    rclcpp::Publisher armStatePub;
-    rclcpp::Subscription armCommandSub;
-    rclcpp::Subscription gazeboJointSub;
+    rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr armStatePub;
+    rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr armCommandSub;
+    rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr gazeboJointSub;
     
     // ROS wall timer
     rclcpp::TimerBase::SharedPtr timer_;
     
     // Command callback function
-    void jointCommandCB(const sensor_msgs::JointState& msg){
+    void jointCommandCB(const sensor_msgs::msg::JointState& msg){
         
         // Catch empty message command message; TODO: expand checks?
         if (msg.position.empty()){
@@ -70,7 +71,7 @@ private:
     }
     
     // Joint state callback function
-    void jointStateCB(const sensor_msgs::JointState& msg){
+    void jointStateCB(const sensor_msgs::msg::JointState& msg){
         int msg_size = msg.name.size();
         for (int i=0; i<num_servos; ++i){
             
@@ -84,7 +85,7 @@ private:
                     if (joint_name == name){
                         servo_vector[i].setID(j);
                         std::string id_note = name + " index: " + std::to_string(j);
-                        RCLCPP_INFO(this->get_logger(), id_note);
+                        RCLCPP_INFO(this->get_logger(), "%s", id_note.c_str());
                         j = msg_size;
                     }
                     j++;
@@ -106,11 +107,11 @@ private:
     void update(){
         
         // Get current time
-        rclcpp::Time now = this->get_clock->now()
+        rclcpp::Time now = this->get_clock()->now();
         
         // Read in current servo positions
         if (now >= r_next){
-            sensor_msgs::JointState arm_state_msg;
+            sensor_msgs::msg::JointState arm_state_msg;
             arm_state_msg.header.stamp = now;
             for (int i=0; i<num_servos; ++i){
                 std::string new_name = servo_vector[i].getFullName();
@@ -122,7 +123,7 @@ private:
             }
             
             // Publish message
-            armStatePub.publish(arm_state_msg);
+            armStatePub->publish(arm_state_msg);
             
             // Update new read time
             r_next = now + r_delta;
@@ -162,16 +163,16 @@ public:
         this->declare_parameter("write_rate", 10.0);
         this->declare_parameter("robot", "");
         this->declare_parameter("side", "");
-        this->declare_parameter("joint_names", "");
+        this->declare_parameter("joint_names", std::vector<std::string>{});
         
         // Get parameters
         rate = this->get_parameter("rate").as_double();
         read_rate = this->get_parameter("read_rate").as_double();
         write_rate = this->get_parameter("write_rate").as_double();
-        robot = this->get_parameter("robot").as_string()
-        side = this->get_parameter("side").as_string()
-        joints = this.get_parameter("joint_names").as_string_array();
-        interval = std::chrono::milliseconds(1000/rate);
+        robot = this->get_parameter("robot").as_string();
+        side = this->get_parameter("side").as_string();
+        joints = this->get_parameter("joint_names").as_string_array();
+        interval = std::chrono::milliseconds(static_cast<int64_t>(1000/rate));
         
         // Setup names
         arm_state_topic = "/" + robot + "/" + side + "_arm/joint_states";
@@ -179,18 +180,26 @@ public:
         gazebo_joint_topic = "/" + robot + "/joint_states";
         
         // Setup initial read and write times
-        rclcpp::Duration r_delta(1/read_rate);
-        r_next = this->get_clock->now() + r_delta;
-        rclcpp::Duration w_delta(1/write_rate);
-        w_next = this->get_clock->now() + w_delta;
+        rclcpp::Duration r_delta = rclcpp::Duration::from_seconds(1/read_rate);
+        r_next = this->get_clock()->now() + r_delta;
+        rclcpp::Duration w_delta = rclcpp::Duration::from_seconds(1/write_rate);
+        w_next = this->get_clock()->now() + w_delta;
         
         // Initialize variables
         iter = 0;
         
         // Setup publishers and subscribers
-        armStatePub = this->create_publisher<sensor_msgs::JointState>(arm_state_topic, 1);
-        armCommandSub = this->create_subscription<sensor_msgs::JointState(joint_command_topic, 1, jointCommandCB);
-        gazeboJointSub = this->create_subscription<sensor_msgs::JointState(gazebo_joint_topic, 1, jointStateCB);
+        armStatePub = this->create_publisher<sensor_msgs::msg::JointState>(arm_state_topic, 1);
+        armCommandSub = this->create_subscription<sensor_msgs::msg::JointState>(
+            joint_command_topic,
+            1,
+            std::bind(&SimArbotiX::jointCommandCB, this, std::placeholders::_1)
+        );
+        gazeboJointSub = this->create_subscription<sensor_msgs::msg::JointState>(
+            gazebo_joint_topic,
+            1,
+            std::bind(&SimArbotiX::jointStateCB, this, std::placeholders::_1)
+        );
         
         // Setup joint list
         if (joints.size() == 0){
@@ -199,7 +208,7 @@ public:
         else {
             for (int i=0; i<joints.size(); ++i){
                 std::string name = joints[i];
-                SimServo new_servo(name, side, this->shared_from_this(), robot);
+                SimServo new_servo(name, side, this, robot);
                 servo_vector.push_back(new_servo);
             }
         }
@@ -208,7 +217,7 @@ public:
         num_servos = servo_vector.size();
         
         // Setup wall timer
-        RCLCPP_INFO(this->get_logger(), "Starting simulated servo updates")
+        RCLCPP_INFO(this->get_logger(), "Starting simulated servo updates");
         timer_ = this->create_wall_timer(interval, std::bind(&SimArbotiX::update, this));
     }
 };
@@ -216,7 +225,7 @@ public:
 int main(int argc, char **argv){
 	
 	rclcpp::init(argc, argv);
-	rclcpp::sleep_for(std::chrono::seconds(2.0));
+	rclcpp::sleep_for(std::chrono::seconds(5));
 	rclcpp::spin(std::make_shared<SimArbotiX>());
 	rclcpp::shutdown();
 	

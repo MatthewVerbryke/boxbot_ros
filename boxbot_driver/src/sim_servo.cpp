@@ -9,20 +9,28 @@
 #include <string>
 #include <math.h>
 
-#include "boxbot_driver/sim_servo.h"
+#include "boxbot_driver/sim_servo.hpp"
 
-SimServo::SimServo(std::string name_in, std::string side_in, rclcpp::Node::SharedPtr node_ptr, std::string robot_in){
-	
+SimServo::SimServo(
+    std::string name_in,
+    std::string side_in,
+    rclcpp::Node * node_ptr,
+    std::string robot_in)
+  : id(-1),
+    position(0.0),
+    desired(0.0),
+    velocity(0.0),
+    opening(0.0)
+{
     // Setup names
     side = side_in;
     robot = robot_in;
     name = name_in;
-    full_name = side_in + "_" + name_in;
-    std::string param_name = "joints/" + name_in;
+    full_name = side + "_" + name;
+    //std::string param_name = "joints/" + name_in;
     
     // Set gripper flag
-    std::string gripper_str = "gripper";
-    if (name.find(gripper_str) != std::string::npos){
+    if (name.find("gripper") != std::string::npos){
         is_gripper = true;
     }
     else {
@@ -33,16 +41,10 @@ SimServo::SimServo(std::string name_in, std::string side_in, rclcpp::Node::Share
     command_topic = robot + "/" + side + "_" + name + "_controller/command";
     mimic_topic = robot + "/" + side + "_" + name + "_mimic_controller/command";
     
-    // Initialize variables
-    id = -1;
-    position = 0.0;
-    desired = 0.0;
-    velocity = 0.0;
-    
     // Setup publishers and subscribers
-    ControlPub = node->create_publisher<std_msgs::Float64>(command_topic, 1);
+    ControlPub = node_ptr->create_publisher<std_msgs::msg::Float64>(command_topic, rclcpp::QoS(1));
     if (is_gripper){
-		MimicPub = node->create_publisher<std_msgs::Float64>(mimic_topic, 1);
+		MimicPub = node_ptr->create_publisher<std_msgs::msg::Float64>(mimic_topic, rclcpp::QoS(1));
 	}
 }
 
@@ -51,14 +53,14 @@ void SimServo::setCommandOutput(){
     // Calculate desired gripper opening, if needed
     double desired_act;
     if (is_gripper){
-        desired_act = 0.00707054*desired + 0.0198936; // overly simple linear model
+        desired_act = -0.00566303*pow(desired, 2) - 0.00281567*desired + 0.0327;
     }
     else {
         desired_act = desired;
     }
     
     // Build command message
-    std_msgs::Float64 commandMsg;
+    std_msgs::msg::Float64 commandMsg;
     commandMsg.data = desired_act;
     
     // Publish commands
@@ -72,7 +74,7 @@ void SimServo::setPosition(double pose_in){
     
     // Convert opening to notional angle for simulation
     if (is_gripper){
-        position = 141.432*pose_in - 2.81359; // overly simple linear model
+        position = -0.24860101 + sqrt((pose_in - 0.03304999) / -0.00566303);
     }
     else {
         position = pose_in;
