@@ -9,38 +9,32 @@
   <arg name="left_driver" default="true"/>
   <arg name="right_driver" default="true"/>
   
-  <!-- Launch the 6-DOF Boxbot model in Gazebo -->
-  <group if="$(arg six_dof)">
-    <include  file="$(find boxbot_gazebo)/launch/boxbot_6dof_gazebo.launch">
-      <arg name="world" value="$(arg world_name)"/>
-    </include>
-    <include file="$(find boxbot_control)/launch/boxbot_6dof_control.launch"/>
-  </group>
-  
-  <!-- Launch the 5-DOF Boxbot model in Gazebo -->
-  <group unless="$(arg six_dof)">
-    <include file="$(find boxbot_gazebo)/launch/boxbot_5dof_gazebo.launch">
-      <arg name="world" value="$(arg world_name)"/>
-    </include>
-    <include file="$(find boxbot_control)/launch/boxbot_5dof_control.launch"/>
-  </group>
+  <!-- Launch correct Boxbot model in Gazebo -->
+  <include if="$(var six_dof)" file="$(find-pkg-share boxbot_gazebo)/launch/gazebo.launch.py">
+    <arg name="world" value="$(var world_name).world"/>
+    <arg name="dof" value="6"/>
+  </include>
+  <include unless="$(var six_dof)" file="$(find-pkg-share boxbot_gazebo)/launch/gazebo.launch.py">
+    <arg name="world" value="$(var world_name).world"/>
+    <arg name="dof" value="5"/>
+  </include>
 
-  <!-- Launch simulated arbotix interfaces for each arm-->
-  <include if="$(arg left_driver)" file="$(find boxbot_driver)/launch/arm_sim_driver.launch">
+  <!-- Launch simulated arbotix interfaces for each arm (Temporarily disabled due to need for more extensive updates to driver code for ROS2/Gazebo -->
+  <!--include if="$(var left_driver)" file="$(find-pkg-share boxbot_driver)/launch/arm_sim_driver.launch.xml">
     <arg name="side" value="left"/>
-    <arg name="six_dof" value="$(arg six_dof)"/>
-  </include>
-  
-  <include if="$(arg right_driver)" file="$(find boxbot_driver)/launch/arm_sim_driver.launch">
-    <arg name="side" value="right"/>
-    <arg name="six_dof" value="$(arg six_dof)"/>
-  </include>
-
-  <!-- Handle publishing to non-local nodes (Temporarly non-functional) -->
-  <!--include file="$(find boxbot_driver)/launch/???.launch">
-    <arg unless="$(arg six_dof)" name="dof" value="5"/>
-    <arg name="left_driver" value="$(arg left_driver)"
-    <arg name="right_driver" value="$(arg right_driver)"
+    <arg name="six_dof" value="$(var six_dof)"/>
   </include-->
   
-</launch>
+  <!--include if="$(var right_driver)" file="$(find-pkg-share boxbot_driver)/launch/arm_sim_driver.launch">
+    <arg name="side" value="right"/>
+    <arg name="six_dof" value="$(var six_dof)"/>
+  </include-->
+
+  <!-- Handle publishing to non-local nodes (Temporarly non-functional) -->
+  <!--include file="$(find-pkg-share boxbot_driver)/launch/???.launch">
+    <arg unless="$(var six_dof)" name="dof" value="5"/>
+    <arg name="left_driver" value="$(var left_driver)"
+    <arg name="right_driver" value="$(var right_driver)"
+  </include-->
+  
+</launch> 

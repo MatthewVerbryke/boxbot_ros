@@ -13,6 +13,7 @@
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
+from launch.conditions import IfCondition, UnlessCondition
 from launch.substitutions import (
 	Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution,
 	PythonExpression
@@ -32,14 +33,14 @@ def generate_launch_description():
 	)
 	gazebo_arg = DeclareLaunchArgument(
 		name='use_gazebo',
-		default_value='true',
+		default_value='false',
 		choices=['true','false'],
 		description='Configure control for gazebo or actual robot hardware'
 	)
 	
 	# Construct model file name
 	desc_file = PythonExpression(
-		['"boxbot_{}dof.urdf"', '.format(',	LaunchConfiguration('dof'),	')']
+		['"boxbot_{}dof.urdf.xacro"', '.format(',	LaunchConfiguration('dof'),	')']
 	)
 	
 	# Construct other names
@@ -61,17 +62,18 @@ def generate_launch_description():
 	# Retreive robot description
 	desc_content = Command([
 	    PathJoinSubstitution([FindExecutable(name='xacro')]),
-		' ', desc_path, ' ', 'use_gazebo:=',
+		' ', desc_path, ' ', 'use_gazebo_config:=',
 		LaunchConfiguration('use_gazebo')
 	])
 	
 	# Configure nodes
-	# control_node = Node(
-		# package='controller_manager',
-		# executable='ros2_control_node',
-		# output="both",
-		# parameters=[controller_path]
-	# )
+	control_node = Node(
+		package='controller_manager',
+		executable='ros2_control_node',
+		output="both",
+		parameters=[controller_path],
+		condition=UnlessCondition(LaunchConfiguration('use_gazebo'))
+	)
 	robot_state_pub_spawner = Node(
 		package='robot_state_publisher',
 		executable='robot_state_publisher',
@@ -102,7 +104,7 @@ def generate_launch_description():
 	return LaunchDescription([
 		dof_arg,
 		gazebo_arg,
-		#control_node,
+		control_node,
 		robot_state_pub_spawner,
 		joint_state_pub_spawner,
 		left_arm_control_spawner,

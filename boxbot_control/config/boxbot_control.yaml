@@ -17,7 +17,7 @@ left_arm_6dof_controller:
       - left_wrist_3_joint
       - left_gripper_joint
     interface_name: position
-    
+
 right_arm_6dof_controller:
   ros__parameters:
     type: forward_command_controller/ForwardCommandController
@@ -42,7 +42,7 @@ left_arm_5dof_controller:
       - left_wrist_2_joint
       - left_gripper_joint
     interface_name: position
-    
+
 right_arm_5dof_controller:
   ros__parameters:
     type: forward_command_controller/ForwardCommandController
